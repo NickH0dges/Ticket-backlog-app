@@ -1,0 +1,141 @@
+Put your HTML text here<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Ticket Backlog</title>
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background: #f5f5f5;
+        margin: 0;
+        padding: 20px;
+    }
+    .container {
+        max-width: 600px;
+        margin: auto;
+        background: white;
+        padding: 20px;
+        border-radius: 10px;
+        box-shadow: 0 0 10px #ccc;
+    }
+    h2 {
+        text-align: center;
+        margin-bottom: 20px;
+    }
+    label {
+        font-weight: bold;
+    }
+    input, textarea, button {
+        width: 100%;
+        margin-top: 6px;
+        margin-bottom: 14px;
+        padding: 10px;
+        font-size: 16px;
+    }
+    button {
+        background: #c8102e;
+        color: white;
+        border: none;
+        cursor: pointer;
+        border-radius: 6px;
+    }
+    button:hover {
+        background: #a10d25;
+    }
+    .item {
+        background: #eee;
+        padding: 12px;
+        border-radius: 8px;
+        margin-bottom: 10px;
+    }
+    .delete-btn {
+        background: #444;
+        font-size: 14px;
+        width: auto;
+        padding: 6px 10px;
+        float: right;
+        border-radius: 4px;
+    }
+</style>
+</head>
+<body>
+<div class="container">
+    <h2>Ticket Backlog</h2>
+
+    <label for="s0">Caller S0 Number:</label>
+    <input type="text" id="s0" placeholder="ex. S0123456">
+
+    <label for="reason">Reason for Call:</label>
+    <textarea id="reason" rows="3" placeholder="Brief description..."></textarea>
+
+    <button onclick="addEntry()">Add to Backlog</button>
+    <button style="background:#555" onclick="clearBacklog()">Clear All</button>
+
+    <h3>Backlog List</h3>
+    <div id="backlogList"></div>
+</div>
+
+<script>
+function loadBacklog() {
+    return JSON.parse(localStorage.getItem("backlog") || "[]");
+}
+
+function saveBacklog(data) {
+    localStorage.setItem("backlog", JSON.stringify(data));
+}
+
+function renderBacklog() {
+    const backlog = loadBacklog();
+    const list = document.getElementById("backlogList");
+    list.innerHTML = "";
+
+    backlog.forEach((entry, index) => {
+        const div = document.createElement("div");
+        div.className = "item";
+        div.innerHTML = `
+            <strong>S0:</strong> ${entry.s0}<br>
+            <strong>Reason:</strong> ${entry.reason}
+            <button class="delete-btn" onclick="deleteEntry(${index})">X</button>
+        `;
+        list.appendChild(div);
+    });
+}
+
+function addEntry() {
+    const s0 = document.getElementById("s0").value.trim();
+    const reason = document.getElementById("reason").value.trim();
+
+    if (!s0 || !reason) {
+        alert("Please fill out both fields.");
+        return;
+    }
+
+    const backlog = loadBacklog();
+    backlog.push({ s0, reason });
+
+    saveBacklog(backlog);
+    renderBacklog();
+
+    document.getElementById("s0").value = "";
+    document.getElementById("reason").value = "";
+}
+
+function deleteEntry(index) {
+    const backlog = loadBacklog();
+    backlog.splice(index, 1);
+    saveBacklog(backlog);
+    renderBacklog();
+}
+
+function clearBacklog() {
+    if (confirm("Clear all backlog entries?")) {
+        localStorage.removeItem("backlog");
+        renderBacklog();
+    }
+}
+
+renderBacklog();
+</script>
+
+</body>
+</html>
